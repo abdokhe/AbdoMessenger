@@ -3,9 +3,20 @@ interface TextAreaProps {
     name?: string;
     placeHolder?: string;
     className?: string;
+    ref?: React.MutableRefObject<HTMLTextAreaElement | null>;
+    max_length?: number;
 }
 
-export default function TextArea({ setValue, placeHolder, className, name }: TextAreaProps) {
+import "./index.css";
+
+export default function TextArea({
+    setValue,
+    placeHolder,
+    className,
+    name,
+    ref,
+    max_length
+}: TextAreaProps) {
     const onChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         if (setValue) setValue(e.target.value);
     };
@@ -14,7 +25,9 @@ export default function TextArea({ setValue, placeHolder, className, name }: Tex
             onChange={onChange}
             name={name}
             placeholder={placeHolder}
-            className={"rounded-md px-2 py-1 " + className}
-        />
+            maxLength={max_length}
+            className={"text-area rounded-md px-2 py-1 " + className}
+            ref={ref}
+        ></textarea>
     );
 }

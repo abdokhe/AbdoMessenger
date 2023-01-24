@@ -1,0 +1,59 @@
+.read-more-fade::before {
+    content: "";
+    position: absolute;
+    height: 1.5rem;
+    width: 6rem;
+    left: -6rem;
+    background: rgb(0,0,0);
+    background: -moz-linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(255,255,255,0.8) 45%, rgba(255,255,255,0.99) 100%);
+    background: -webkit-linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(255,255,255,0.8) 45%, rgba(255,255,255,0.99) 100%);
+    background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(255,255,255,0.8) 45%, rgba(255,255,255,0.99) 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#000000",endColorstr="#ffffff",GradientType=1);
+}
+
+.message {
+    /* text-align: center; */
+    display: block;
+    word-break: break-word;
+    white-space: pre-wrap;
+    unicode-bidi: isolate;
+}
+
+.left:has(> .message) {
+    align-items: start;
+}
+.right:has(> .message) {
+    align-items: end;
+}
+
+.text-area {
+    height: 60px;
+    border: none;
+    resize: none; /*remove the resize handle on the bottom right*/
+    font-size: 1rem;
+    overflow-y: visible;
+    overflow-x: hidden;
+}
+
+textarea:focus {
+    outline: none;
+}
+
+#a {
+    min-width: 100%;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    -webkit-user-modify: read-write-plaintext-only;
+    text-align: initial;
+    word-wrap: break-word;
+    -webkit-nbsp-mode: space;
+    line-break: after-white-space;
+    -webkit-user-modify: read-write;
+    transition: transform 2s linear;
+    line-height: 20px;
+    padding: 2px;
+    max-height: 200px;
+}

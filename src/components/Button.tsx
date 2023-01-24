@@ -10,7 +10,8 @@ export default function Button({ onClick, className, value, children }: ButtonPr
         <button
             onClick={onClick}
             className={
-                "text-xl bg-green-300 text-white px-4 py-1 rounded-lg font-bold my-2 " + className
+                "text-xl bg-green-300 text-white px-1 md:px-4 py-1 rounded-lg font-bold my-2 " +
+                className
             }
         >
             {value}

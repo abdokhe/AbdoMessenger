@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
 import Home from "./pages/Home";
+import SignUp from "./pages/SignUp";
 import Login from "./pages/Login";
-import Signup from "./pages/Signup";
 
 function App() {
     return (
@@ -11,7 +11,8 @@ function App() {
                 renders the first one that matches the current URL. */}
                 <Routes>
                     <Route path="/" element={<Home />} />
-                    <Route path="/signup" element={<Signup />} />
+                    <Route path="/chats/*" element={<Home />} />
+                    <Route path="/signup" element={<SignUp />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="*" element={<NoMatch />} />
                 </Routes>
