@@ -1,0 +1,9 @@
+Add [
+    Events & Message Status { not received, seen, received, writing },
+    Join group if first time,
+    exit group
+    Image Message
+    Audio Message
+    Calls
+    Video Calls
+]

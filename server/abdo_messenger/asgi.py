@@ -22,11 +22,16 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'abdo_messenger.settings')
 django_asgi_app = get_asgi_application()
 
 import chat_ws.routing
+import chat_ws.middleware
 
 application = ProtocolTypeRouter({
     # Just HTTP for now. (We can add other protocols later.)
     "http": django_asgi_app,
     "websocket": AllowedHostsOriginValidator(
-            AuthMiddlewareStack(URLRouter(chat_ws.routing.websocket_urlpatterns))
+            AuthMiddlewareStack(
+                chat_ws.middleware.JwtAuthMiddlewareStack(
+                    URLRouter(chat_ws.routing.websocket_urlpatterns)
+                )
+            )
     ),
 })

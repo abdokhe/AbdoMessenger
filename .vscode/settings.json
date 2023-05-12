@@ -1,4 +1,4 @@
 {
-    "editor.formatOnSave": true,
-    "python.analysis.typeCheckingMode": "basic"
+  "editor.formatOnSave": true,
+  "python.analysis.typeCheckingMode": "basic"
 }

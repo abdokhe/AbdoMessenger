@@ -1,13 +1,13 @@
 {
     "semi": true,
-    "tabWidth": 4,
-    "printWidth": 100,
+    "tabWidth": 2,
+    "printWidth": 120,
     "singleQuote": false,
     "trailingComma": "none",
     "prettier/prettier": [
         "error",
         {
-          "singleQuote": true,
+          "singleQuote": false,
           "parser": "flow"
         }
     ]
