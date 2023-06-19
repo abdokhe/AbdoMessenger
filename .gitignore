@@ -12,6 +12,10 @@
 # production
 /build
 
+#databases
+*.rdb
+*.sqlite3
+
 # misc
 .DS_Store
 .env.local

@@ -37,7 +37,7 @@ export default function Contact({
 
   return (
     <Link
-      to={`/chats/${room_id}`}
+      to={`/chat/${room_id}`}
       onClick={() => {
         setCurrentChatId(room_id);
       }}
