@@ -12,6 +12,8 @@ from rest_framework.views import APIView
 from . import serializers
 from . import models
 
+import json
+
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
     def get_token(cls, user):
@@ -29,20 +31,20 @@ class MyTokenObtainPairView(TokenObtainPairView):
 
 @api_view(["POST"])
 def signupView(request: Request):
-    image = request.FILES.get("image")
-    serialized_user = serializers.UserSerializer(data=request.data)
+    image = request.FILES.get("image") # type: ignore
+    serialized_user = serializers.UserSerializer(data=request.data) # type: ignore
 
     if serialized_user.is_valid():
         user: models.User = serialized_user.save()
 
-        #TODO: remove this behaviour
+        # setting the provided password
         user.is_active = True
-        user.set_password(request.data["password"])
+        user.set_password(request.data["password"]) # type: ignore
         user.save()
 
         if (image):
-            profile = models.Profile.objects.get(user=user)
-            profile.image = image
+            profile = models.UserProfile.objects.get(user=user)
+            profile.image = image # type: ignore
             profile.save()
 
         refresh = RefreshToken.for_user(user)
@@ -58,7 +60,6 @@ def signupView(request: Request):
         "errors": serialized_user.errors
     }, status=status.HTTP_400_BAD_REQUEST)
 
-import json
 @permission_classes([IsAuthenticated])
 class ContactList(APIView):
     """
@@ -72,10 +73,10 @@ class ContactList(APIView):
         return Response(serializer.data)
 
     def post(self, request: Request, format=None):
-        image = request.FILES.get("image")
-        users = json.loads(request.data["users"])
+        image = request.FILES.get("image") # type:ignore
+        users = json.loads(request.data["users"]) # type:ignore
 
-        contact = models.ChatContact.objects.create(name=request.data["name"], uploaded_image=image)
+        contact = models.ChatContact.objects.create(name=request.data["name"], uploaded_image=image) # type:ignore
 
         for id in users:
             user = models.User.objects.get(id=id)
@@ -93,7 +94,7 @@ class ContactList(APIView):
 
 from django.http import Http404
 @permission_classes([IsAuthenticated])
-class ContactDetail(APIView):
+class ContactRUD(APIView):
     """
     Retrieve, update or delete a contact instance.
     """
@@ -111,7 +112,7 @@ class ContactDetail(APIView):
     def put(self, request, pk, invitation, format=None):
         if invitation == "accept":
             contact = self.get_object(pk)
-            member = contact.chatmember_set.get(user=request.user)
+            member = contact.chatmember_set.get(user=request.user) # type:ignore
             member.joined = True
             member.save()
 
@@ -128,7 +129,7 @@ class ContactDetail(APIView):
         else:
             contact = self.get_object(pk)
 
-            contact.members.remove(id=request.user.id)
+            contact.members.remove(id=request.user.id) # type:ignore
 
             return Response(status=status.HTTP_200_OK)
             
@@ -160,11 +161,11 @@ class MessageList(APIView):
         return Response(data={"error": "you can't see theese messages they are not yours!"}, status=status.HTTP_404_NOT_FOUND)
 
 @permission_classes([IsAuthenticated])
-class Users(APIView):
+class UserExist(APIView):
     def post(self, request: Request, format=None):
         data = request.data
-        type = data.get("type")
-        query = data.get("query")
+        type = data.get("type") # type:ignore
+        query = data.get("query") # type:ignore
 
         req_user = request.user
 

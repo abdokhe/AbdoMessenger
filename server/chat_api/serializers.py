@@ -6,7 +6,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
    username = serializers.CharField(source="user.username")
 
    class Meta:
-      model = models.Profile
+      model = models.UserProfile
       fields = ("user", "image", "online", "username")
 
 

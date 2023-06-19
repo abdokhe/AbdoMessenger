@@ -4,7 +4,7 @@ from PIL import Image
 import datetime
 
 # Create your models here.
-class Profile(models.Model):
+class UserProfile(models.Model):
     id = models.AutoField(primary_key=True)
     user = models.OneToOneField(User, on_delete=models.CASCADE) # Delete profile when user is deleted
     image = models.ImageField(default='default.jpg', upload_to='profiles_images')
@@ -31,7 +31,7 @@ class ChatContact(models.Model):
     members = models.ManyToManyField(User, through="ChatMember")
     created_at = models.DateTimeField(auto_now_add=True)
     name = models.CharField(max_length=150, null=False, blank=False)
-    uploaded_image = models.ImageField(upload_to='profiles_images', null=True, blank=True)
+    uploaded_image = models.ImageField(upload_to='contacts_images', null=True, blank=True)
 
     @property
     def image(self):
@@ -42,7 +42,7 @@ class ChatContact(models.Model):
         if not first_user:
             return None
         
-        profile = Profile.objects.get(user=first_user)
+        profile = UserProfile.objects.get(user=first_user)
         return profile.image.__str__()
 
     @property

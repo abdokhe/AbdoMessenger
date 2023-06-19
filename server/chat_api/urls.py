@@ -13,7 +13,7 @@ urlpatterns = [
     # path('snippets/', views.SnippetList.as_view()),
     # path('snippets/<int:pk>/', views.SnippetDetail.as_view()),
     path('contacts/', view=views.ContactList.as_view()),
-    path('contacts/<int:pk>/<str:invitation>', view=views.ContactDetail.as_view()),
+    path('contacts/<int:pk>/<str:invitation>', view=views.ContactRUD.as_view()),
     path('messages/<int:contact_chat>/', view=views.MessageList.as_view()),
-    path('user/', view=views.Users.as_view()),
+    path('user/', view=views.UserExist.as_view()),
 ]
