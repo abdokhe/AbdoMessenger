@@ -1,11 +1,10 @@
-import { useDispatch, useSelector } from "react-redux";
 import { id, message } from "../types";
-import { RootState } from "../redux/store";
 import { Link } from "react-router-dom";
-import { changeState } from "../redux/UserSlice";
 import { useEffect, useState } from "react";
 
 interface ContactProps {
+  currentChatId: number | undefined;
+  setCurrentChatId: React.Dispatch<React.SetStateAction<number | undefined>>;
   img: string;
   is_connected?: boolean;
   last_connected?: Date;
@@ -16,6 +15,8 @@ interface ContactProps {
 }
 
 export default function Contact({
+  currentChatId,
+  setCurrentChatId,
   img,
   is_connected,
   last_connected,
@@ -24,30 +25,21 @@ export default function Contact({
   last_message,
   name
 }: ContactProps) {
-  const userState = useSelector((state: RootState) => state.user);
-  const dispatch = useDispatch();
   const [isSelected, setSelected] = useState(false);
 
   useEffect(() => {
-    if (userState.currentMessagesProfileId === room_id) {
+    if (currentChatId === room_id) {
       setSelected(true);
     } else {
       setSelected(false);
     }
-    return () => {
-      //
-    };
-  }, [userState, room_id]);
+  }, [currentChatId, room_id]);
 
   return (
     <Link
       to={`/chats/${room_id}`}
       onClick={() => {
-        dispatch(
-          changeState({
-            currentMessagesProfileId: room_id
-          })
-        );
+        setCurrentChatId(room_id);
       }}
     >
       <div

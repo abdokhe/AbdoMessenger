@@ -20,7 +20,7 @@ export default function Home() {
   const [currentChatId, setCurrentChatId] = useState<number | undefined>(undefined);
   const authState = useSelector((state: RootState) => state.auth);
 
-  const connect = (_tries = 0) => {
+  const connect = () => {
     const ws = new WebSocket(`ws://127.0.0.1:8000/ws/chat/?token=${authState.access_token}`);
 
     ws.onclose = () => {
@@ -110,6 +110,8 @@ export default function Home() {
 
           {contacts.map((contact, i) => (
             <Contact
+              currentChatId={currentChatId}
+              setCurrentChatId={setCurrentChatId}
               key={i}
               name={contact.name}
               room_id={contact.id}
@@ -158,7 +160,7 @@ export default function Home() {
                     <Button
                       className="!text-green-500 !flex-1"
                       onClick={() => {
-                        fetch(`http://127.0.0.1:8000/api/contacts/${profile.id}/accept`, {
+                        fetch(`http://127.0.0.1:8000/api/contacts/${contact.id}/accept`, {
                           method: "PUT",
                           headers: {
                             Authorization: `Bearer ${authState.access_token}`
@@ -180,7 +182,7 @@ export default function Home() {
                     <Button
                       className="!text-red-500 !flex-1"
                       onClick={() => {
-                        fetch(`http://127.0.0.1:8000/api/contacts/${profile.id}/decline`, {
+                        fetch(`http://127.0.0.1:8000/api/contacts/${contact.id}/decline`, {
                           method: "PUT",
                           headers: {
                             Authorization: `Bearer ${authState.access_token}`
