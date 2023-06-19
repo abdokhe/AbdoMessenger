@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 from PIL import Image
-import uuid
+import datetime
 
 # Create your models here.
 class Profile(models.Model):
@@ -28,7 +28,7 @@ class Profile(models.Model):
 
 class ChatContact(models.Model):
     id = models.AutoField(primary_key=True)
-    users = models.ManyToManyField(User)
+    members = models.ManyToManyField(User, through="ChatMember")
     created_at = models.DateTimeField(auto_now_add=True)
     name = models.CharField(max_length=150, null=False, blank=False)
     uploaded_image = models.ImageField(upload_to='profiles_images', null=True, blank=True)
@@ -38,7 +38,7 @@ class ChatContact(models.Model):
         if self.uploaded_image:
             return self.uploaded_image.__str__()
 
-        first_user = self.users.first()
+        first_user = self.members.first()
         if not first_user:
             return None
         
@@ -53,7 +53,7 @@ class ChatContact(models.Model):
         return None
 
     def __str__(self) -> str:
-        return "Chat Contact {} that has {} user(s)".format(self.id, self.users.all().count())
+        return "Chat Contact {} that has {} user(s)".format(self.id, self.members.all().count())
     
      # Override the save method of the model
     def save(self, *args, **kwargs):
@@ -67,6 +67,20 @@ class ChatContact(models.Model):
                 output_size = (300, 300)
                 img.thumbnail(output_size) # Resize image
                 img.save(self.uploaded_image.path) # Save it again and override the larger image
+
+class ChatMember(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    chatcontact = models.ForeignKey(ChatContact, on_delete=models.CASCADE)
+    joined_at = models.DateTimeField(editable=False, null=True, blank=True)
+    joined = models.BooleanField(default=False)
+    is_admin = models.BooleanField(default=False)
+    
+    def save(self, *args, **kwargs):        
+        if not self.joined_at and self.joined:
+            self.joined_at = datetime.datetime.now()
+
+        super().save()
+
 
 class Message(models.Model):
     id = models.AutoField(primary_key=True)

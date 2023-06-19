@@ -1,6 +1,27 @@
 export type id = number;
-export type uuid = string;
 export type token = string;
+export interface User {
+  username: string;
+  online: boolean;
+  id: number;
+  img_url: string;
+  room_id: number;
+}
+
+export interface Member extends User {
+  user: id;
+  joined: boolean;
+}
+
+export interface TContact {
+  name: string;
+  created_at: Date;
+  id: id;
+  members: Member[];
+  last_message: message;
+  image: string;
+  joined: boolean;
+}
 
 export interface message {
   type: string;
@@ -11,12 +32,25 @@ export interface message {
   chat_contact: id;
 }
 
-export interface User {
+// problem
+
+export interface JWTDecodedContent {
+  token_type: string;
+  exp: number;
+  iat: number;
+  jti: string;
+  user_id: id;
   username: string;
-  online: boolean;
-  id: number;
-  img_url: string;
-  room_id: number;
+}
+
+export interface JWTAPIresponse {
+  success?: boolean;
+  access: string;
+  refresh: string;
+  errors?: {
+    [key: string]: string[];
+  };
+  detail?: string;
 }
 
 export enum HTTPSTATUS {
@@ -89,21 +123,4 @@ export enum HTTPSTATUS {
   SuccessOK = 200,
   SuccessPartialContent = 206,
   SuccessResetContent = 205
-}
-
-export interface JWTDecodedContent {
-  token_type: string;
-  exp: number;
-  iat: number;
-  jti: string;
-  user_id: id;
-  username: string;
-}
-
-export interface JWTAPIresponse {
-  success?: boolean;
-  access: string;
-  refresh: string;
-  errors?: any;
-  detail?: string;
 }

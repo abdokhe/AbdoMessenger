@@ -1,13 +1,17 @@
+import { useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+
 import Home from "./pages/Home";
 import SignUp from "./pages/SignUp";
 import Login from "./pages/Login";
-import { useEffect } from "react";
+
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "./redux/store";
-import { HTTPSTATUS, JWTAPIresponse, JWTDecodedContent } from "./types";
-import jwt_decode from "jwt-decode";
 import { changeState } from "./redux/AuthSlice";
+
+import jwt_decode from "jwt-decode";
+
+import { HTTPSTATUS, JWTAPIresponse, JWTDecodedContent } from "./types";
 
 const authDefault = {
   authenticated: false,
@@ -22,6 +26,8 @@ function App() {
   const dispatch = useDispatch();
 
   async function refreshTokens() {
+    if (!authState.authenticated) return;
+
     if (!authState.refresh_token || !authState.authenticated) {
       dispatch(changeState(authDefault));
       return;
@@ -38,14 +44,15 @@ function App() {
     });
 
     const data: JWTAPIresponse = await req.json();
+
     if (req.status === HTTPSTATUS.SuccessOK) {
-      const user_info: JWTDecodedContent = jwt_decode(data.access);
+      const decoded_token: JWTDecodedContent = jwt_decode(data.access);
 
       dispatch(
         changeState({
           authenticated: true,
-          user_name: user_info.username || authState.user_name,
-          user_id: user_info.user_id,
+          user_name: decoded_token.username || authState.user_name,
+          user_id: decoded_token.user_id,
           access_token: data.access,
           refresh_token: data.refresh
         })
@@ -56,21 +63,16 @@ function App() {
       dispatch(changeState(authDefault));
     }
   }
-  const refresh = () => {
-    if (authState.authenticated) refreshTokens();
-  };
 
   useEffect(() => {
+    refreshTokens();
+
     // update tokens every 4 minutes
-    const checker = setInterval(refresh, 240_000);
+    const refresh_token_timer = setInterval(refreshTokens, 240_000);
 
     return () => {
-      clearInterval(checker);
+      clearInterval(refresh_token_timer);
     };
-  }, [authState.refresh_token]);
-
-  useEffect(() => {
-    refresh();
   }, []);
 
   return (
@@ -80,7 +82,7 @@ function App() {
                 renders the first one that matches the current URL. */}
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/chats/*" element={<Home />} />
+          <Route path="/chat/*" element={<Home />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/login" element={<Login />} />
           <Route path="*" element={<NoMatch />} />

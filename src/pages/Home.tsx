@@ -1,39 +1,26 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { LegacyRef, ReactNode, useEffect, useRef, useState } from "react";
+
+import { Navigate } from "react-router-dom";
+
 import ContactsList from "../components/ContactsList";
 import Contact from "../components/Contact";
 import TextArea from "../components/ui/TextArea";
 import Message from "../components/Message";
 import Button from "../components/ui/Button";
 import CreateContact from "../components/CreateContact";
-
 import useMemoryState from "../hooks/useMemoryState";
 
 import { useSelector } from "react-redux";
-import { Navigate } from "react-router-dom";
 import { RootState } from "../redux/store";
-
-interface TContact {
-  name: string;
-  created_at: Date;
-  id: id;
-  users: User[];
-  last_message: message;
-  image: string;
-  // username: string;
-  // online: boolean;
-  // id: number;
-  // img_url: string;
-  // room_id: number;
-}
 
 export default function Home() {
   const [websocket, setWS] = useState<WebSocket | undefined>(undefined);
   const [messages, setMessages] = useState<Map<id, message[]>>(new Map());
-  const [profiles, setProfiles] = useState<TContact[]>([]);
-  const userState = useSelector((state: RootState) => state.user);
+  const [contacts, setContacts] = useState<TContact[]>([]);
+  const [currentChatId, setCurrentChatId] = useState<number | undefined>(undefined);
+  const authState = useSelector((state: RootState) => state.auth);
 
-  const connect = (tries = 0) => {
-    // /${userState.currentMessagesProfileId}
+  const connect = (_tries = 0) => {
     const ws = new WebSocket(`ws://127.0.0.1:8000/ws/chat/?token=${authState.access_token}`);
 
     ws.onclose = () => {
@@ -43,33 +30,28 @@ export default function Home() {
     ws.onmessage = (e) => {
       const json_data = JSON.parse(e.data);
       const message: message = json_data.data;
-      const profile_id = message.chat_contact;
+      const contact_id = message.chat_contact;
 
-      setMessages((profiles) => {
-        const messages = profiles.get(profile_id) as message[];
+      setMessages((contacts_messages) => {
+        const messages = contacts_messages.get(contact_id) as message[];
 
         // to not have duplicated messages
-        if (messages.length === 0) return profiles;
+        if (messages.length === 0) return contacts_messages;
 
         messages.push(message);
-        profiles.set(profile_id, messages);
+        contacts_messages.set(contact_id, messages);
 
-        return new Map(profiles);
+        return new Map(contacts_messages);
       });
 
       // change last message for contact
-      setProfiles((profiles) => {
-        profiles.map((profile) => {
-          if (profile_id === profile.id) {
-            profile.last_message = message;
-
-            return profile;
-          }
-
-          return profile;
+      setContacts((contacts) => {
+        contacts.map((contact) => {
+          if (contact.id === contact_id) contact.last_message = message;
+          return contact;
         });
 
-        return [...profiles];
+        return [...contacts];
       });
     };
 
@@ -81,9 +63,8 @@ export default function Home() {
   useEffect(() => {
     if (websocket && websocket.readyState !== websocket.CLOSED) return;
 
-    window.addEventListener("online", () => connect());
-
     connect();
+    window.addEventListener("online", () => connect());
 
     const loadData = async (tries = 0) => {
       const req = await fetch("http://127.0.0.1:8000/api/contacts/", {
@@ -99,11 +80,14 @@ export default function Home() {
         return;
       }
 
-      data.forEach((contact) => {
+      data.map((contact) => {
+        const user = contact.members.filter((member) => member.user === authState.user_id)[0];
+        contact.joined = user.joined;
         messages.set(contact.id, []);
+        return contact;
       });
 
-      setProfiles(data);
+      setContacts(data);
     };
 
     loadData();
@@ -111,42 +95,41 @@ export default function Home() {
     return () => websocket && websocket.close();
   }, []);
 
-  const authState = useSelector((state: RootState) => state.auth);
-
   if (!authState.authenticated) return <Navigate replace to="/login" />;
-
   return (
     <div className="h-full w-full flex flex-row gap-2 bg-green-300 shadow-md px-1">
       <div className="bg-red-500 flex-1">
         <ContactsList>
           <CreateContact access_token={authState.access_token as string} />
-          {profiles.length === 0 && (
+
+          {contacts.length === 0 && (
             <div className="h-full w-full flex items-center justify-center">
               <span className="select-none text-3xl text-white">No contacts add contacts.</span>
             </div>
           )}
-          {profiles.map((profile, i) => (
+
+          {contacts.map((contact, i) => (
             <Contact
               key={i}
-              name={profile.users.length === 0 ? profile.users[0].username : profile.name}
-              room_id={profile.id}
+              name={contact.name}
+              room_id={contact.id}
               user_id={authState.user_id as number}
               is_connected={true} // TODO: Prob
               last_connected={new Date()}
-              last_message={profile.last_message}
-              img={"http://127.0.0.1:8000/media/" + (profile.image ? profile.image : "default.jpg")} // TODO: Prob
+              last_message={contact.last_message}
+              img={"http://127.0.0.1:8000/media/" + (contact.image ? contact.image : "default.jpg")} // TODO: Prob
             />
           ))}
         </ContactsList>
       </div>
       <div className="bg-red-500 flex-[2_2_0%]">
-        {userState.currentMessagesProfileId === undefined && (
+        {contacts === undefined && (
           <div className="h-full w-full flex items-center justify-center">
             <span className="select-none text-3xl text-white">No contacts selected or empty.</span>
           </div>
         )}
-        {profiles.map((profile, i) => {
-          if (profile.id === userState.currentMessagesProfileId)
+        {contacts.map((contact, i) => {
+          if (contact.id === currentChatId)
             return (
               <Messages
                 key={i}
@@ -154,25 +137,68 @@ export default function Home() {
                   if (!websocket) return;
 
                   // change last message for contact
-                  setProfiles((profiles) => {
-                    profiles.map((profile) => {
-                      if (value.chat_contact === profile.id) {
-                        profile.last_message = value;
+                  setContacts((contacts) => {
+                    contacts.map((contact) => {
+                      if (value.chat_contact === contact.id) contact.last_message = value;
 
-                        return profile;
-                      }
-
-                      return profile;
+                      return contact;
                     });
 
-                    return [...profiles];
+                    return [...contacts];
                   });
                   websocket.send(JSON.stringify(value));
                 }}
                 setMessages={setMessages}
-                id={profile.id}
-                messages={messages.get(profile.id) as message[]}
-              />
+                id={contact.id}
+                messages={messages.get(contact.id) as message[]}
+                joined={contact.joined}
+              >
+                {!contact.joined && (
+                  <div className="h-10 w-full bg-white flex justify-around items-center py-1">
+                    <Button
+                      className="!text-green-500 !flex-1"
+                      onClick={() => {
+                        fetch(`http://127.0.0.1:8000/api/contacts/${profile.id}/accept`, {
+                          method: "PUT",
+                          headers: {
+                            Authorization: `Bearer ${authState.access_token}`
+                          }
+                        }).then(() => {
+                          setContacts((contacts) => {
+                            contacts.map((c) => {
+                              if (c.id === contact.id) return (c.joined = true), c;
+                            });
+
+                            return contacts;
+                          });
+                        });
+                      }}
+                    >
+                      accept
+                    </Button>
+                    <div className="h-full w-[2px] bg-gray-400"></div>
+                    <Button
+                      className="!text-red-500 !flex-1"
+                      onClick={() => {
+                        fetch(`http://127.0.0.1:8000/api/contacts/${profile.id}/decline`, {
+                          method: "PUT",
+                          headers: {
+                            Authorization: `Bearer ${authState.access_token}`
+                          }
+                        }).then(() => {
+                          setContacts((contacts) => {
+                            contacts = contacts.filter((c) => c.id !== contact.id);
+
+                            return contacts;
+                          });
+                        });
+                      }}
+                    >
+                      decline
+                    </Button>
+                  </div>
+                )}
+              </Messages>
             );
         })}
       </div>
@@ -180,19 +206,23 @@ export default function Home() {
   );
 }
 
-import { HTTPSTATUS, User, id, message } from "../types";
+import { HTTPSTATUS, TContact, id, message } from "../types";
 import MessageHeader from "../components/MessageHeader";
 
 function Messages({
   sendWSMessage,
   setMessages,
   messages,
-  id
+  id,
+  children,
+  joined
 }: {
   sendWSMessage: (value: message) => void;
   setMessages: React.Dispatch<React.SetStateAction<Map<id, message[]>>>;
   messages: message[];
   id: number;
+  children: ReactNode;
+  joined: boolean;
 }) {
   const authState = useSelector((state: RootState) => state.auth);
   const [pageNumber, setPageNumber] = useMemoryState<number | null>(`pageNumber${id}`, 1);
@@ -202,7 +232,7 @@ function Messages({
   const scrollToBottom = () => {
     if (!messagesList.current) return;
 
-    messagesList.current.scroll(0, messagesList.current.scrollHeight * 0.7);
+    messagesList.current.scroll(0, messagesList.current.scrollHeight * 0.5);
   };
 
   const onScroll = (e: React.UIEvent<HTMLDivElement, UIEvent>) => {
@@ -214,7 +244,7 @@ function Messages({
   const sendMessage = () => {
     const text_area = document.querySelector(".text-input") as HTMLTextAreaElement;
 
-    if (text_area.value && text_area.value.length > 3) {
+    if (text_area.value && text_area.value.length > 0) {
       const message = {
         type: "message",
         id,
@@ -262,7 +292,7 @@ function Messages({
       results: message[];
     } = await req.json();
 
-    if (data.next && pageNumber) setPageNumber(pageNumber + 1), console.log("salam");
+    if (data.next && pageNumber) setPageNumber(pageNumber + 1);
     else setPageNumber(null);
 
     setMessages((profiles) => {
@@ -290,11 +320,7 @@ function Messages({
     const text_area = document.querySelector(".text-input") as HTMLTextAreaElement;
 
     const onKeyPress = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        sendMessage();
-        e.stopPropagation();
-        e.preventDefault();
-      }
+      if (e.key === "Enter" && !e.shiftKey) return sendMessage(), e.stopPropagation(), e.preventDefault();
       const c = (text_area.value.match(/\n/g) || []).length;
       text_area.style.height = `${Math.min(line_height + c * line_height, max_height)}px`;
       text_area.scroll(0, text_area.scrollHeight);
@@ -310,7 +336,11 @@ function Messages({
   return (
     <div className="h-full w-full flex flex-col">
       <MessageHeader />
-      <div ref={messagesList as any} onScroll={onScroll} className="flex-1 overflow-x-hidden overflow-y-auto">
+      <div
+        ref={messagesList as LegacyRef<HTMLDivElement> | undefined}
+        onScroll={onScroll}
+        className="flex-1 overflow-x-hidden overflow-y-auto"
+      >
         <ul className="h-full w-full flex flex-col items-start gap-2 px-2 py-2">
           {messages
             // @ts-expect-error because you can subtract dates
@@ -320,12 +350,15 @@ function Messages({
             ))}
         </ul>
       </div>
-      <div className="my-1 h-max w-full flex gap-1 flex-row px-1">
-        <TextArea className="py-1 text-input w-full mt-2" max_length={200} />
-        <Button className="bg-white !text-black h-full text-sm" onClick={sendMessage}>
-          Send
-        </Button>
-      </div>
+      {children}
+      {joined && (
+        <div className="my-1 h-max w-full flex gap-1 flex-row px-1">
+          <TextArea className="py-1 text-input w-full mt-2" max_length={200} />
+          <Button className="bg-white !text-black h-full text-sm" onClick={sendMessage}>
+            Send
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

@@ -86,7 +86,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         # get the chat room instance
         contact_instance: models.ChatContact = await sync_to_async(models.ChatContact.objects.get)(id=event["room_id"])
-        user = await sync_to_async(contact_instance.users.filter)(id=ws_user.id)
+        user = await sync_to_async(contact_instance.members.filter)(id=ws_user.id)
         user_exist_in_contact = await sync_to_async(user.exists)()
 
         if not user_exist_in_contact: return

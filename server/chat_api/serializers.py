@@ -15,16 +15,28 @@ class UserSerializer(serializers.ModelSerializer):
         model = models.User
         fields = ("id", "last_login", "username", "date_joined")
 
+class ChatMemberSerializer(serializers.ModelSerializer):
+    # last_login = serializers.DateTimeField(source="user.last_login")
+    username = serializers.CharField(source="user.username")
+    date_joined = serializers.DateTimeField(source="user.date_joined")
+    class Meta:
+        model = models.ChatMember
+        fields = ("id", "username", "user", "joined", "joined_at", "is_admin", "date_joined")
+        extra_kwargs = {
+          'joined': {'required': True, 'allow_null': False},
+          'is_admin': {'required': True, 'allow_null': False},
+        }
+
 class MessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Message
         fields = "__all__"
 
 class ContactSerializer(serializers.ModelSerializer):
-    users = UserSerializer(many=True)
+    members = ChatMemberSerializer(many=True, source="chatmember_set")
     last_message = MessageSerializer()
     uploaded_image = serializers.ImageField(max_length=None, allow_empty_file=True, allow_null=True, use_url=True, required=False)
 
     class Meta:
         model = models.ChatContact
-        fields = ("id", "name", "users", "uploaded_image", "last_message", "image", "created_at")
+        fields = ("id", "name", "members", "uploaded_image", "last_message", "image", "created_at")

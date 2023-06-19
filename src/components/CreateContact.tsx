@@ -37,7 +37,7 @@ export default function CreateContact({ access_token }: { access_token: string }
     return user_data;
   };
 
-  const createContact = async (e: React.FormEvent<HTMLFormElement>) => {
+  const createContact = (e: React.FormEvent<HTMLFormElement>) => {
     e.stopPropagation();
     e.preventDefault();
 
@@ -55,14 +55,14 @@ export default function CreateContact({ access_token }: { access_token: string }
     form_data.append("users", JSON.stringify(users));
     if (img) form_data.append("uploaded_image", img);
 
-    await fetch("http://127.0.0.1:8000/api/contacts/", {
+    fetch("http://127.0.0.1:8000/api/contacts/", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${access_token}`
         // "Content-Type": "multipart/form-data",
       },
       body: form_data
-    });
+    }).then(() => (setOpen(false), setMembersError(undefined), setMembers(new Map())));
   };
 
   return (
@@ -88,13 +88,7 @@ export default function CreateContact({ access_token }: { access_token: string }
               setValue={setGroupName}
               placeHolder={"group name"}
             />
-            {/* <div className="inline-flex gap-4">
-              <Title className="!text-black !text-xl">group privacy:</Title>
-              <input name={isPrivate ? "public" : "private"} value={isPrivate ? "public" : "private"} />
-              <Button className="!bg-green-500 px-2 py-1" onClick={() => setPrivate(!isPrivate)}>
-                {isPrivate ? "public" : "private"}
-              </Button>
-            </div> */}
+
             <Title className="!text-black !text-xl">group users:</Title>
             <Input
               className="w-full bg-green-500 placeholder:text-white"
@@ -102,18 +96,15 @@ export default function CreateContact({ access_token }: { access_token: string }
               autoComplete={"off"}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && e.currentTarget.value) {
+                  e.preventDefault();
+                  e.stopPropagation();
+
                   const username = e.currentTarget.value;
 
                   getUser(username)
                     .then(
                       (user_data) => (
-                        setMembers((m) => {
-                          m.set(user_data.id, user_data);
-
-                          return new Map(m);
-                        }),
-                        setMembersError(undefined),
-                        setOpen(false)
+                        setMembers((map) => new Map(map.set(user_data.id, user_data))), setMembersError(undefined)
                       )
                     )
                     .catch((error: Error) => setMembersError(error.message));
@@ -121,21 +112,8 @@ export default function CreateContact({ access_token }: { access_token: string }
               }}
             />
             <ErrorText>{membersError}</ErrorText>
-            <ImageInput
-              accept="image/jpeg,image/png,image/gif"
-              className="text-sm text-white
-                            file:mr-4 file:py-2 file:px-4
-                            file:rounded-full file:border-0
-                            file:text-sm file:font-semibold
-                            file:bg-white file:text-green-700
-                            hover:file:bg-violet-100"
-              setFileImage={setImg}
-              name="image"
-              // errors={errors.image}
-            />
             <ul className="flex flex-row justify-start items-center gap-2 h-10 w-[90%] overflow-y-hidden overflow-x-auto rounded-md bg-green-500 px-2">
-              {members.size}
-              {[...members].map(([id, user], i) => (
+              {Array.from(members).map(([id, user], i) => (
                 <li className="h-fit w-fit bg-white px-2 py-1 rounded-xl" key={i}>
                   <Button
                     className="!px-0 !text-black"
@@ -153,6 +131,26 @@ export default function CreateContact({ access_token }: { access_token: string }
                 </li>
               ))}
             </ul>
+
+            {/* <div className="inline-flex gap-4">
+              <Title className="!text-black !text-xl">group privacy:</Title>
+              <input name={isPrivate ? "public" : "private"} value={isPrivate ? "public" : "private"} />
+              <Button className="!bg-green-500 px-2 py-1" onClick={() => setPrivate(!isPrivate)}>
+                {isPrivate ? "public" : "private"}
+              </Button>
+            </div> */}
+            <ImageInput
+              accept="image/jpeg,image/png,image/gif"
+              className="text-sm text-white
+                            file:mr-4 file:py-2 file:px-4
+                            file:rounded-full file:border-0
+                            file:text-sm file:font-semibold
+                            file:bg-white file:text-green-700
+                            hover:file:bg-violet-100"
+              setFileImage={setImg}
+              name="image"
+              // errors={errors.image}
+            />
             <SubmitButton className="!bg-green-500 px-2 py-2">create</SubmitButton>
           </form>
         </div>

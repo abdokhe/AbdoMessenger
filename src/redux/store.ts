@@ -1,6 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
 // import { api } from "./api";
-import UserSliceReducer from "./UserSlice";
 import AuthSliceReducer from "./AuthSlice";
 import thunk from "redux-thunk";
 import storage from "redux-persist/lib/storage";
@@ -15,7 +14,6 @@ const persistedReducer = persistReducer(persistConfig, AuthSliceReducer);
 
 export const store = configureStore({
   reducer: {
-    user: UserSliceReducer,
     auth: persistedReducer
     // [api.reducerPath]: api.reducer
   },

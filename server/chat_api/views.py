@@ -65,26 +65,29 @@ class ContactList(APIView):
     List all contacts, or create a new contact.
     """
     def get(self, request: Request, format=None):
-        contacts = models.ChatContact.objects.filter(users=request.user)
-        # contacts = models.ChatContact.objects.all()
-        
+        contacts = models.ChatContact.objects.filter(members=request.user)
+        # print(contacts.first().chatmember_set.all())
         serializer = serializers.ContactSerializer(contacts, many=True,)
 
         return Response(serializer.data)
 
     def post(self, request: Request, format=None):
         image = request.FILES.get("image")
-        request.data["users"] = json.loads(request.data["users"])
-
+        users = json.loads(request.data["users"])
 
         contact = models.ChatContact.objects.create(name=request.data["name"], uploaded_image=image)
 
-        for id in request.data["users"]:
-            contact.users.add(models.User.objects.get(id=id))
+        for id in users:
+            user = models.User.objects.get(id=id)
+            
+            models.ChatMember.objects.create(user=user, chatcontact=contact)
 
-        contact.users.add(models.User.objects.get(id=request.user.id))
+        # group creator
+        admin = models.User.objects.get(id=request.user.id)
+        models.ChatMember.objects.create(user=admin, chatcontact=contact, is_admin = True, joined = True)
 
         contact.save()
+
 
         return Response(status=status.HTTP_201_CREATED)
 
@@ -105,14 +108,30 @@ class ContactDetail(APIView):
         serializer = serializers.ContactSerializer(contact)
         return Response(serializer.data)
 
-    def put(self, request, pk, format=None):
-        contact = self.get_object(pk)
-        serializer = serializers.ContactSerializer(contact, data=request.data)
-        
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    def put(self, request, pk, invitation, format=None):
+        if invitation == "accept":
+            contact = self.get_object(pk)
+            member = contact.chatmember_set.get(user=request.user)
+            member.joined = True
+            member.save()
+
+            return Response(status=status.HTTP_200_OK)
+
+            # for adding a contact
+            # contact = self.get_object(pk)
+            # serializer = serializers.ContactSerializer(contact, data=request.data)
+            
+            # if serializer.is_valid():
+            #     serializer.save()
+            #     return Response(serializer.data)
+            # return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        else:
+            contact = self.get_object(pk)
+
+            contact.members.remove(id=request.user.id)
+
+            return Response(status=status.HTTP_200_OK)
+            
 
     def delete(self, request, pk, format=None):
         contact = self.get_object(pk)
@@ -130,7 +149,7 @@ class MessageList(APIView):
     def get(self, request, contact_chat, format=None):
         contact = models.ChatContact(id=contact_chat)
 
-        if contact.users.filter(username=request.user.username).first() != None:
+        if contact.members.filter(username=request.user.username).first() != None:
             messages = models.Message.objects.filter(chat_contact=contact_chat).order_by("-created_at")
             paginator = PageNumberPagination()
             page = paginator.paginate_queryset(request=request, queryset=messages)
