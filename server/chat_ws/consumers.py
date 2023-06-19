@@ -1,57 +1,24 @@
-# chat/consumers.py
 import json
-
 
 from chat_api import models
 from chat_api import serializers
-
-# from channels.generic.websocket import WebsocketConsumer
-
-# class ChatConsumer(WebsocketConsumer):
-#     def connect(self):
-#         self.scope["user"]
-#         self.accept()
-
-#     def disconnect(self, _close_code):
-#         pass
-
-#     def receive(self, text_data):
-        # json_data = json.loads(text_data)
-        # contact_instance = models.ChatContact.objects.filter(id=json_data["id"])
-        # type = json_data["type"]
-        
-        # if type == "message":
-        #     message = json_data["message"]
-            
-        #     message_instance = models.Message.objects.create(content=message, sender=self.scope["user"])
-            
-            # self.send(text_data=json.dumps({"message": message}))
-
-
-
-# full code
-
-# chat/consumers.py
 
 from channels.generic.websocket import AsyncWebsocketConsumer
 from asgiref.sync import sync_to_async
 
 
 class ChatConsumer(AsyncWebsocketConsumer):
-    room_group_name = "chat_service"
+    service_group_name = "chat_service"
     
     async def connect(self):
-        #self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
-        #self.room_group_name = "chat_%s" % self.room_name
-
         # Join room group
-        await self.channel_layer.group_add(self.room_group_name, self.channel_name)
+        await self.channel_layer.group_add(self.service_group_name, self.channel_name) # type:ignore
 
         await self.accept()
 
     async def disconnect(self, close_code):
         # Leave room group
-        await self.channel_layer.group_discard(self.room_group_name, self.channel_name)
+        await self.channel_layer.group_discard(self.service_group_name, self.channel_name) # type:ignore
 
     # Receive message from WebSocket
     async def receive(self, text_data):
@@ -72,13 +39,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
             # await self.send(text_data=json.dumps({"message": message}))
             # Send message to room group
             
-            await self.channel_layer.group_send(
-                self.room_group_name, {"type": "chat_service", "message_id": message.id, "sender_id": self.scope["user"].id, "room_id": json_data["id"]}
-            )
+            await self.channel_layer.group_send( # type:ignore
+                self.service_group_name, {"type": "messaging_service", "message_id": message.id, "sender_id": self.scope["user"].id, "room_id": json_data["id"]}
+            ) 
 
 
     # Receive message from room group
-    async def chat_service(self, event):
+    async def messaging_service(self, event):
         ws_user = self.scope["user"]
         is_sender = ws_user.id == event["sender_id"]
 
