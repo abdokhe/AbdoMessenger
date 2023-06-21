@@ -3,7 +3,7 @@ Add [
     Clean Code and solve bugs, // Done
     Log Out, // done
     Events & Message Status {
-	-writing,
+	-writing, // done
 	-not received,
 	-seen,
 	-received
