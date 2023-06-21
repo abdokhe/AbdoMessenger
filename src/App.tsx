@@ -7,29 +7,19 @@ import Login from "./pages/Login";
 
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "./redux/store";
-import { changeState } from "./redux/AuthSlice";
+import { changeState, initialState } from "./redux/AuthSlice";
 
 import jwt_decode from "jwt-decode";
 
 import { HTTPSTATUS, JWTAPIresponse, JWTDecodedContent } from "./types";
-
-const authDefault = {
-  authenticated: false,
-  user_name: undefined,
-  user_id: undefined,
-  access_token: undefined,
-  refresh_token: undefined
-};
 
 function App() {
   const authState = useSelector((state: RootState) => state.auth);
   const dispatch = useDispatch();
 
   async function refreshTokens() {
-    if (!authState.authenticated) return;
-
-    if (!authState.refresh_token || !authState.authenticated) {
-      dispatch(changeState(authDefault));
+    if (!authState.authenticated) {
+      dispatch(changeState(initialState));
       return;
     }
 
@@ -60,20 +50,17 @@ function App() {
     }
     // if not authorized
     else if (req.status === HTTPSTATUS.ClientErrorUnauthorized) {
-      dispatch(changeState(authDefault));
+      dispatch(changeState(initialState));
     }
   }
 
   useEffect(() => {
-    refreshTokens();
-
-    // update tokens every 4 minutes
-    const refresh_token_timer = setInterval(refreshTokens, 240_000);
+    const refresh_token_timer = setInterval(refreshTokens, 240_000); // update tokens every 4 minutes
 
     return () => {
       clearInterval(refresh_token_timer);
     };
-  }, []);
+  }, [authState]);
 
   return (
     <div className="relative full_container overflow-x-hidden overflow-y-hidden">

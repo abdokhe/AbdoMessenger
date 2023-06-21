@@ -23,6 +23,17 @@ export interface TContact {
   joined: boolean;
 }
 
+export interface ContactInfo {
+  messages: message[];
+  isWriting: boolean;
+}
+export interface event {
+  type: string;
+  name: string;
+  status?: boolean;
+  room_id: number;
+}
+
 export interface message {
   type: string;
   content: string;

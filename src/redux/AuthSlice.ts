@@ -10,7 +10,7 @@ export interface AuthState {
   refresh_token: token | undefined;
 }
 
-const initialState: AuthState = {
+export const initialState: AuthState = {
   authenticated: false,
   user_name: undefined,
   user_id: undefined,

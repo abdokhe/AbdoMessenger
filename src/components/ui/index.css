@@ -69,3 +69,46 @@ textarea:focus {
   padding: 2px;
   max-height: 200px;
 }
+
+.event-writing {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 0.3em;
+  height: 4rem;
+  width: 4rem;
+  padding: 0.5rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  background-color: white;
+}
+
+.event-writing > .ball {
+  min-height: 1rem;
+  min-width: 1rem;
+  background-color: green;
+}
+
+.ball-1 {
+  animation: Abdo 0.9s 0s ease-in-out infinite;
+}
+.ball-2 {
+  animation: Abdo 0.9s 0.1s ease-in-out infinite;
+}
+.ball-3 {
+  animation: Abdo 0.9s 0.2s ease-in-out infinite;
+}
+
+@keyframes Abdo {
+  0% {
+    transform: translateY(35%);
+    background-color: #25d366;
+  }
+  33.33% {
+    transform: translateY(-35%);
+    background-color: yellow;
+  }
+  100% {
+    transform: translateY(35%);
+    background-color: #25d366;
+  }
+}

@@ -1,8 +1,14 @@
 Add [
     Join group if first time, // Done
-    Clean Code and solve bugs,
+    Clean Code and solve bugs, // Done
+    Log Out, // done
+    Events & Message Status {
+	-writing,
+	-not received,
+	-seen,
+	-received
+    },
     exit group,
-    Events & Message Status { not received, seen, received, writing },
     Image Message
     Audio Message
     Calls

@@ -16,6 +16,9 @@
 *.rdb
 *.sqlite3
 
+#python cache
+*.pyc
+
 # misc
 .DS_Store
 .env.local

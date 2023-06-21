@@ -41,7 +41,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
             
             await self.channel_layer.group_send( # type:ignore
                 self.service_group_name, {"type": "messaging_service", "message_id": message.id, "sender_id": self.scope["user"].id, "room_id": json_data["id"]}
-            ) 
+            )
+        elif type == "event":
+            await self.channel_layer.group_send( # type:ignore
+                self.service_group_name, {"type": "events_service", "name": json_data["name"], "status": json_data["status"], "sender_id": self.scope["user"].id, "room_id": json_data["id"]}
+            )
 
 
     # Receive message from room group
@@ -63,3 +67,26 @@ class ChatConsumer(AsyncWebsocketConsumer):
         
         # Send message to WebSocket
         await self.send(text_data=json.dumps({"type": "message", "data": serializer.data}))
+    
+    # Receive event from room group
+    async def events_service(self, event):
+        ws_user = self.scope["user"]
+        is_sender = ws_user.id == event["sender_id"]
+
+        if is_sender: return
+
+        # get the chat room instance
+        contact_instance: models.ChatContact = await sync_to_async(models.ChatContact.objects.get)(id=event["room_id"])
+        user = await sync_to_async(contact_instance.members.filter)(id=ws_user.id)
+        user_exist_in_contact = await sync_to_async(user.exists)()
+
+        if not user_exist_in_contact: return
+
+        # if event["name"] == "writing":
+        #     if event["status"]:
+        #         pass
+        #     else:
+        #         pass
+        
+        # Send message to WebSocket
+        await self.send(text_data=json.dumps({"type": "event", "name": event["name"], "status": event["status"], "room_id": event["room_id"] }))
