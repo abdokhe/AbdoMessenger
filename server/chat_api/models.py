@@ -3,6 +3,18 @@ from django.contrib.auth.models import User
 from PIL import Image
 import datetime
 
+"""
+Models:
+Model <=> Profile
+Model <=> ChatContact
+Model <=> ChatMember
+Model <=> Message
+
+Relations:
+Relation ChatContact -> ChatMember
+
+"""
+
 # Create your models here.
 class UserProfile(models.Model):
     id = models.AutoField(primary_key=True)

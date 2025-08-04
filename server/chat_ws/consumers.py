@@ -12,22 +12,22 @@ class ChatConsumer(AsyncWebsocketConsumer):
     
     async def connect(self):
         # Join room group
-        await self.channel_layer.group_add(self.service_group_name, self.channel_name) # type:ignore
+        await self.channel_layer.group_add(self.service_group_name, self.channel_name)
 
         await self.accept()
 
     async def disconnect(self, close_code):
         # Leave room group
-        await self.channel_layer.group_discard(self.service_group_name, self.channel_name) # type:ignore
+        await self.channel_layer.group_discard(self.service_group_name, self.channel_name)
 
     # Receive message from WebSocket
     async def receive(self, text_data):
         # Join room group
         # await self.channel_layer.group_add(self.room_group_name, self.channel_name)
         json_data = json.loads(text_data)
-        type = json_data["type"]
+        message_type = json_data["type"]
         
-        if type == "message":
+        if message_type == "message":
             message = json_data["content"]
             # get the chat room instance
             contact_instance = await sync_to_async(models.ChatContact.objects.get)(id=json_data["id"])
@@ -39,11 +39,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
             # await self.send(text_data=json.dumps({"message": message}))
             # Send message to room group
             
-            await self.channel_layer.group_send( # type:ignore
+            await self.channel_layer.group_send(
                 self.service_group_name, {"type": "messaging_service", "message_id": message.id, "sender_id": self.scope["user"].id, "room_id": json_data["id"]}
             )
-        elif type == "event":
-            await self.channel_layer.group_send( # type:ignore
+        elif message_type == "event":
+            await self.channel_layer.group_send(
                 self.service_group_name, {"type": "events_service", "name": json_data["name"], "status": json_data["status"], "sender_id": self.scope["user"].id, "room_id": json_data["id"]}
             )
 

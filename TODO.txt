@@ -1,4 +1,5 @@
 Add [
+    show password in password inputs
     Join group if first time, // Done
     Clean Code and solve bugs, // Done
     Log Out, // done

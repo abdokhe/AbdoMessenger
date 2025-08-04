@@ -29,3 +29,10 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+
+/server/media/profiles_images/*
+/server/media/contacts_images/*
+/server/chat_ws/migrations/*
+/server/chat_api/migrations/*
+/src/pages/data/*

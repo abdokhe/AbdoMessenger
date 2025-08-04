@@ -5,5 +5,3 @@ class ChatApiConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'chat_api'
     
-    def ready(self):
-        import chat_api.signals
